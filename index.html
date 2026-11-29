@@ -381,6 +381,10 @@ html{scroll-behavior:auto}
 .tx-mk{font-family:var(--serif);font-size:22px;line-height:1.9;word-break:break-word}
 @media (max-width:980px){.tx-grid{grid-template-columns:minmax(0,1fr)}.tx-cq .cq{max-width:340px;margin-left:auto;margin-right:auto}}
 @media (max-width:640px){.tx-box{flex-direction:column;align-items:stretch;padding:8px 8px 8px 14px}.tx-go{justify-content:center}.tx-sc{grid-template-columns:minmax(0,1fr)}.tx-mk{font-size:19px}}
+.tx-view{display:none;flex:1 1 auto;min-width:0;font-family:var(--serif);font-size:18px;line-height:1.9;padding:8px 0;cursor:text;word-break:break-word}
+.tx-box.show .tx-in{display:none}
+.tx-box.show .tx-view{display:block}
+.tx-view .tk{cursor:help}
 </style>
 </head>
 <body>
@@ -476,6 +480,25 @@ html{scroll-behavior:auto}
 
 
 
+
+<!-- LIVE ANALYSER -->
+<section id="try" class="sec rv {{ rv.tx }}" data-reveal="tx">
+<div class="wrap">
+<div class="head"><div><p class="kicker">Try it</p><h2>Am I sounding angry?</h2><p class="sub">Type a sentence in French or English and press Analyse: each word is tinted by what it does to the {{ tgtLabel }} score. Hover a word for its exact contribution.</p></div></div>
+<sc-if value="{{ tx.ok }}" hint-placeholder-val="{{ true }}">
+<div class="{{ tx.boxCls }}">
+<label class="sr" for="tx-in">Sentence to analyse</label>
+<textarea id="tx-in" class="tx-in" rows="2" maxlength="5000" placeholder="C’est une honte, vous mentez aux Français !" spellcheck="false" ref="{{ tx.ref }}" onKeyDown="{{ tx.key }}"></textarea>
+<div class="tx-view" role="button" tabindex="0" aria-label="Analysed text, click to edit" onClick="{{ tx.edit }}" onMouseLeave="{{ hideTip }}"><sc-for list="{{ tx.toks }}" as="t">{{ t.sp }}<span class="tk" tabindex="0" style="background: {{ t.bg }}; box-shadow: inset 0 -2px 0 {{ t.ul }}" onMouseEnter="{{ t.enter }}" onFocus="{{ t.enter }}" onBlur="{{ hideTip }}">{{ t.t }}</span></sc-for></div>
+<button type="button" class="play tx-go" onClick="{{ tx.run }}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle class="ic" cx="10.5" cy="10.5" r="6.5"></circle><path class="ic" d="M15.5 15.5l5.5 5.5"></path></svg>Analyse</button>
+</div>
+<div class="tx-ex"><span class="small">Try:</span><sc-for list="{{ tx.ex }}" as="x" hint-placeholder-count="4"><button type="button" class="chip" onClick="{{ x.go }}">{{ x.t }}</button></sc-for></div>
+<sc-if value="{{ tx.empty }}" hint-placeholder-val="{{ false }}"><p class="small" style="margin-top: 12px">Type a sentence first.</p></sc-if>
+<sc-if value="{{ tx.has }}" hint-placeholder-val="{{ false }}"><p class="small" style="margin-top: 12px">Blue raises the {{ tgtLabel }}, red lowers it. Click the text to edit it.</p></sc-if>
+</sc-if>
+<sc-if value="{{ tx.na }}" hint-placeholder-val="{{ false }}"><div class="na">The live analyser is not available in this build.</div></sc-if>
+</div>
+</section>
 
 <!-- PART A -->
 <section id="global" class="part" aria-labelledby="pa">
@@ -628,60 +651,6 @@ html{scroll-behavior:auto}
 </div>
 </section>
 
-<!-- LIVE ANALYSER -->
-<section id="try" class="sec rv {{ rv.tx }}" data-reveal="tx">
-<div class="wrap">
-<div class="head"><div><p class="kicker">B4 · Your own words</p><h2>Am I sounding angry?</h2><p class="sub">Type a sentence in French or English, as if you were speaking in the chamber. The real model scores it on the spot: valence (negative to positive), arousal (calm to intense), and which words push each score.</p></div></div>
-<sc-if value="{{ tx.ok }}" hint-placeholder-val="{{ true }}">
-<div class="tx-box">
-<label class="sr" for="tx-in">Sentence to analyse</label>
-<textarea id="tx-in" class="tx-in" rows="2" maxlength="5000" placeholder="C’est une honte, vous mentez aux Français !" spellcheck="false" ref="{{ tx.ref }}" onKeyDown="{{ tx.key }}"></textarea>
-<button type="button" class="play tx-go" onClick="{{ tx.run }}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle class="ic" cx="10.5" cy="10.5" r="6.5"></circle><path class="ic" d="M15.5 15.5l5.5 5.5"></path></svg>Analyse</button>
-</div>
-<div class="tx-ex"><span class="small">Try:</span><sc-for list="{{ tx.ex }}" as="x" hint-placeholder-count="4"><button type="button" class="chip" onClick="{{ x.go }}">{{ x.t }}</button></sc-for></div>
-<p class="small tx-priv"><span class="ctx-i" aria-hidden="true"></span>Your text is analysed inside your browser and is never sent anywhere. Press Enter to analyse, Shift and Enter for a new line.</p>
-<sc-if value="{{ tx.empty }}" hint-placeholder-val="{{ false }}"><p class="small" style="margin-top: 16px">Type a sentence first.</p></sc-if>
-<sc-if value="{{ tx.has }}" hint-placeholder-val="{{ false }}">
-<div class="tx-grid" aria-live="polite">
-<div class="card pad">
-<p class="kicker" style="color: var(--ink2)">Verdict on the emotion circle</p>
-<p class="tx-verd" style="color: {{ tx.vc }}">{{ tx.verdict }}</p>
-<p class="small" style="margin-top: 6px">{{ tx.why }}</p>
-<div class="tx-sc">
-<sc-for list="{{ tx.scores }}" as="s"><div>
-<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><span class="kpi-l" style="margin: 0">{{ s.name }}</span><span class="tx-n" style="color: {{ s.c }}">{{ s.v }}</span></div>
-<div class="mtr" style="background: {{ s.grad }}" role="img" aria-label="{{ s.aria }}"><span class="mtr-c" style="left: {{ s.cp }}%"></span><span class="mtr-d" style="left: {{ s.p }}%; background: {{ s.c }}"></span></div>
-<div class="mtr-l"><span>0 {{ s.lo }}</span><span>{{ s.hi }} 1</span></div>
-<p class="small" style="margin-top: 6px">{{ s.read }}</p>
-</div></sc-for>
-</div>
-<sc-if value="{{ tx.unknown }}" hint-placeholder-val="{{ false }}"><p class="small" style="margin-top: 14px">{{ tx.unknownNote }}</p></sc-if>
-</div>
-<div class="card pad tx-cq">
-<p class="kicker" style="color: var(--ink2)">Russell’s circumplex</p>
-<div class="cq" style="margin-top: 10px" role="img" aria-label="{{ tx.cqAria }}">
-<span class="cq-x"></span><span class="cq-y"></span><span class="cq-n"></span>
-<sc-for list="{{ tx.quads }}" as="q"><span class="{{ q.cls }}" style="{{ q.pos }}">{{ q.t }}</span></sc-for>
-<span class="cq-d" style="left: {{ tx.dx }}%; top: {{ tx.dy }}%"></span>
-</div>
-<div class="cq-ax"><span>negative</span><span>valence</span><span>positive</span></div>
-<p class="small" style="margin-top: 8px">Up is more intense, down is calmer. The centre is the average speech of the test set; the dashed ring marks “close to neutral”.</p>
-</div>
-</div>
-<sc-if value="{{ tx.known }}" hint-placeholder-val="{{ true }}">
-<div class="card pad" style="margin-top: 24px">
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: baseline"><p class="kicker" style="color: var(--ink2)">What each word does to the {{ tgtLabel }}</p><p class="small">Use the switch at the top for valence or arousal.</p></div>
-<p class="tx-mk" onMouseLeave="{{ hideTip }}"><sc-for list="{{ tx.toks }}" as="t">{{ t.sp }}<span class="tk" tabindex="0" style="background: {{ t.bg }}; box-shadow: inset 0 -2px 0 {{ t.ul }}" onMouseEnter="{{ t.enter }}" onFocus="{{ t.enter }}" onBlur="{{ hideTip }}">{{ t.t }}</span></sc-for></p>
-<div class="legend" style="margin-top: 6px"><span><span class="ldot" style="background: {{ tx.upC }}; border-radius: 3px"></span>{{ tx.upL }}</span><span><span class="ldot" style="background: {{ tx.dnC }}; border-radius: 3px"></span>{{ tx.dnL }}</span><span>tint strength = size of the contribution</span></div>
-<p class="small" style="margin-top: 10px">{{ tx.cap }}</p>
-</div>
-</sc-if>
-</sc-if>
-<p class="small" style="margin-top: 16px">{{ tx.fid }}</p>
-</sc-if>
-<sc-if value="{{ tx.na }}" hint-placeholder-val="{{ false }}"><div class="na">The live analyser is not available in this build.</div></sc-if>
-</div>
-</section>
 <div class="divider" aria-hidden="true"><div class="mini"><sc-for list="{{ mini }}" as="d"><span style="left: {{ d.x }}%; top: {{ d.y }}%; background: {{ d.c }}; animation-delay: {{ d.d }}s"></span></sc-for></div></div>
 
 <!-- PART C -->
@@ -1102,27 +1071,28 @@ class Component extends DCLogic {
     this.state = { tgt: 'valence', hidden: {}, hoverSrc: null, hoverYear: null, tip: null, cYear: null, playing: false, lang: 'fr', stSrc: null, sYear: null, hmSrc: null, hmCell: null, ex: 0, rv: {}, k: 0, active: '', seat: -1, tour: -1, tourPos: null };
     this.cache = {};
     const b = (n) => { this[n] = this[n].bind(this); };
-    ['setV', 'setA', 'setFr', 'setEn', 'hideTip', 'hemiMove', 'spot', 'progRef', 'onScroll', 'tourOpen', 'tourNext', 'tourBack', 'tourClose', 'tourTry', 'tourRef', 'tourKey', 'onKey', 'onResize', 'txRun', 'txKey', 'txRef'].forEach(b);
+    ['setV', 'setA', 'setFr', 'setEn', 'hideTip', 'hemiMove', 'spot', 'progRef', 'onScroll', 'txEdit', 'tourOpen', 'tourNext', 'tourBack', 'tourClose', 'tourTry', 'tourRef', 'tourKey', 'onKey', 'onResize', 'txRun', 'txKey', 'txRef'].forEach(b);
   }
   /* ---------- live text analyser (modèle texte seul, dans le navigateur) ---------- */
   tmRaw() { try { const m = window.TEXT_MODEL; return m && m.blocks && m.calib ? m : null; } catch (e) { return null; } }
   tmLoad() { if (this._tm === undefined) { try { this._tm = this.tmRaw() ? TM.load(this.tmRaw()) : null; } catch (e) { this._tm = null; } } return this._tm; }
   txRef(el) { this.txEl = el; }
   txKey(e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); this.txRun(); } }
+  txEdit(e) { if (e && e.target && e.target.classList && e.target.classList.contains('tk')) return; this.setState({ txShow: false, tip: null }); requestAnimationFrame(() => { if (this.txEl) { this.txEl.focus(); const n = this.txEl.value.length; this.txEl.setSelectionRange(n, n); } }); }
   txRun(text) {
     const t = typeof text === 'string' ? text : (this.txEl ? this.txEl.value : '');
     if (typeof text === 'string' && this.txEl) this.txEl.value = text;
     if (!t.trim()) { this.setState({ txRes: null, txEmpty: true }); return; }
     const M = this.tmLoad(); if (!M) return;
     let r = null; try { r = TM.score(M, t.slice(0, 5000)); } catch (err) { r = null; }
-    this.setState({ txRes: r, txEmpty: false, tip: null });
+    this.setState({ txRes: r, txEmpty: false, tip: null, txShow: !!r });
   }
   vmTx(T, tgt) {
     const raw = this.tmRaw();
     if (!raw) return { tx: { ok: false, na: true } };
     const exs = ['C’est une honte, vous mentez aux Français !', 'Thank you, this is excellent news.', 'Nous sommes las et tristes, la nuit a été longue.', 'I thank the Minister for her calm and careful answer.'];
     const val = raw.validation;
-    const out = { ok: true, na: false, run: this.txRun, key: this.txKey, ref: this.txRef, empty: !!this.state.txEmpty, ex: exs.map(x => ({ t: x, go: () => this.txRun(x) })),
+    const out = { ok: true, na: false, run: this.txRun, key: this.txKey, ref: this.txRef, edit: this.txEdit, boxCls: 'tx-box' + (this.state.txShow && this.state.txRes ? ' show' : ''), empty: !!this.state.txEmpty, ex: exs.map(x => ({ t: x, go: () => this.txRun(x) })),
       fid: 'This in-page copy of the delivered model keeps its ' + fI(raw.blocks.reduce((a, b) => a + b.n, 0)) + ' strongest weights' + (val ? ': on ' + val.n + ' test sentences its scores stay within ' + val.max_abs.toFixed(3) + ' of the full model (correlation ' + val.corr.toFixed(4) + ').' : '.') };
     const r = this.state.txRes;
     out.has = !!r;
