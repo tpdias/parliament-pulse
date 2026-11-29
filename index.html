@@ -385,6 +385,12 @@ html{scroll-behavior:auto}
 .tx-box.show .tx-in{display:none}
 .tx-box.show .tx-view{display:block}
 .tx-view .tk{cursor:help}
+.tx-foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:14px}
+.tx-more{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;text-decoration:none;color:var(--red);padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);transition:border-color .2s,box-shadow .2s}
+.tx-more:hover{border-color:var(--gold);box-shadow:0 0 0 3px var(--glow)}
+.tx-more svg{animation:txbob 1.6s ease-in-out infinite}
+@keyframes txbob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+@media (prefers-reduced-motion:reduce){.tx-more svg{animation:none}}
 </style>
 </head>
 <body>
@@ -494,7 +500,7 @@ html{scroll-behavior:auto}
 </div>
 <div class="tx-ex"><span class="small">Try:</span><sc-for list="{{ tx.ex }}" as="x" hint-placeholder-count="4"><button type="button" class="chip" onClick="{{ x.go }}">{{ x.t }}</button></sc-for></div>
 <sc-if value="{{ tx.empty }}" hint-placeholder-val="{{ false }}"><p class="small" style="margin-top: 12px">Type a sentence first.</p></sc-if>
-<sc-if value="{{ tx.has }}" hint-placeholder-val="{{ false }}"><p class="small" style="margin-top: 12px">Blue raises the {{ tgtLabel }}, red lowers it. Click the text to edit it.</p></sc-if>
+<div class="tx-foot"><sc-if value="{{ tx.has }}" hint-placeholder-val="{{ false }}"><p class="small">Blue raises the {{ tgtLabel }}, red lowers it. Click the text to edit it.</p></sc-if><a href="#global" class="tx-more">Explanation<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path class="ic" d="M12 5v14M6 13l6 6 6-6"></path></svg></a></div>
 </sc-if>
 <sc-if value="{{ tx.na }}" hint-placeholder-val="{{ false }}"><div class="na">The live analyser is not available in this build.</div></sc-if>
 </div>
