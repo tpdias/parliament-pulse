@@ -507,7 +507,7 @@ html{scroll-behavior:auto}
 </div>
 <div class="tx-ex"><span class="small">Try:</span><sc-for list="{{ tx.ex }}" as="x" hint-placeholder-count="4"><button type="button" class="chip" onClick="{{ x.go }}">{{ x.t }}</button></sc-for></div>
 <sc-if value="{{ tx.empty }}" hint-placeholder-val="{{ false }}"><p class="small" style="margin-top: 12px">Type a sentence first.</p></sc-if>
-<div class="tx-foot"><sc-if value="{{ tx.has }}" hint-placeholder-val="{{ false }}"><p class="small">Blue raises the {{ tgtLabel }}, red lowers it. Click the text to edit it.</p></sc-if><a href="#global" class="tx-more">Explanation<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path class="ic" d="M12 5v14M6 13l6 6 6-6"></path></svg></a></div>
+<div class="tx-foot"><sc-if value="{{ tx.has }}" hint-placeholder-val="{{ false }}"><p class="small">Blue raises the {{ tgtLabel }}, red lowers it. Click the text to edit it.</p></sc-if><a href="#local" class="tx-more">Explanation<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path class="ic" d="M12 5v14M6 13l6 6 6-6"></path></svg></a></div>
 </sc-if>
 <sc-if value="{{ tx.na }}" hint-placeholder-val="{{ false }}"><div class="na">The live analyser is not available in this build.</div></sc-if>
 </div>
