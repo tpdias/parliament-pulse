@@ -313,6 +313,8 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 html{scroll-behavior:auto}
 }
 @media print{.rv{opacity:1;transform:none}.rv .draw{clip-path:none}.rv .grow,.rv .growy{transform:none}.nav{position:static}.tip{display:none}}
+.a5g{align-items:stretch}
+.a5c{display:flex;flex-direction:column}
 </style>
 </head>
 <body>
@@ -346,19 +348,19 @@ html{scroll-behavior:auto}
 <div>
 <p class="kicker">Hi!ckathon · AI &amp; Democracy · HEC Paris × Institut Polytechnique de Paris</p>
 <h1 id="hero-q" class="display" style="margin-top: 14px">How can we make predicted emotionality robust and explainable, to understand what really drives the evolution of public speech?</h1>
-<p class="lede">This page opens up a model. It scores the <b>valence</b> (negative → positive) and <b>arousal</b> (calm → intense) of every speech in four parliaments, answers two questions of the White Book by editing speeches and watching the real score move, then tests whether its own explanations can be trusted.</p>
-<div class="qs" aria-label="The two questions"><a href="#why"><b>Q1</b>Do politicians shout more since generative AI?</a><a href="#a1"><b>Q2</b>Heated by form or by words?</a></div>
+<p class="lede">This page opens up a model. It scores the <b>valence</b> (negative → positive) and <b>arousal</b> (calm → intense) of every speech in four parliaments, answers three questions of the White Book by editing speeches and watching the real score move, then tests whether its own explanations can be trusted.</p>
+<div class="qs" aria-label="The three questions"><a href="#why"><b>Q1</b>Do politicians shout more since generative AI?</a><a href="#a1"><b>Q2</b>Heated by form or by words?</a><a href="#a5"><b>Q3</b>Can we compare countries and periods?</a></div>
 <p class="meta">Model <b style="color: var(--ink)">{{ hero.model }}</b> · generated {{ hero.generated }}</p>
 </div>
 <figure style="margin: 0">
 <div class="hemi" onMouseMove="{{ hemiMove }}" onMouseLeave="{{ hideTip }}" role="img" aria-label="{{ hero.aria }}">
 <sc-for list="{{ hero.arcs }}" as="a" hint-placeholder-count="4"><svg class="layer" viewBox="0 0 200 100" aria-hidden="true"><path class="arc" d="{{ a.d }}" stroke="{{ a.c }}"></path></svg></sc-for>
 <sc-for list="{{ hero.seats }}" as="s" hint-placeholder-count="40"><span class="{{ s.cls }}" style="left: {{ s.x }}%; top: {{ s.y }}%; background: {{ s.c }}; animation-delay: {{ s.d }}s"></span></sc-for>
-<div class="well"><b>{{ hero.seatsN }}</b><span>dots: one parliament-year each</span></div>
+<div class="well"><b>{{ hero.seatsN }}</b><span>samples: one parliament-year each</span></div>
 </div>
 <figcaption style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px">
 <div class="legend"><sc-for list="{{ hero.sectors }}" as="g" hint-placeholder-count="4"><span><span class="ldot" style="background: {{ g.c }}"></span>{{ g.label }}</span></sc-for></div>
-<div class="legend"><span>Each dot is one parliament-year picked at random, coloured by that year’s average predicted {{ tgtLabel }}. The four arcs are the four parliaments, sized by their number of speeches.</span><span>{{ scale.lo }}<span class="ramp" style="background: {{ scale.grad }}"></span>{{ scale.hi }}</span></div>
+<div class="legend"><span>Each dot is one sample, a parliament-year picked at random, coloured by that year’s average predicted {{ tgtLabel }}. The four arcs are the four parliaments, sized by their number of speeches.</span><span>{{ scale.lo }}<span class="ramp" style="background: {{ scale.grad }}"></span>{{ scale.hi }}</span></div>
 </figcaption>
 </figure>
 </div>
@@ -409,7 +411,7 @@ html{scroll-behavior:auto}
 
 <!-- PART A -->
 <section id="global" class="part" aria-labelledby="pa">
-<div class="wrap part-in"><span class="part-l" aria-hidden="true">A</span><div style="flex: 1 1 auto"><p class="kicker">Part A · Two questions, two answers</p><h2 id="pa">What drives the score, and what does not</h2><p class="sub">We edit speeches and watch the real model’s score move. Use the switch at the top for valence or arousal.</p></div><svg class="part-ic" viewBox="0 0 24 24" aria-hidden="true"><path class="ic" d="M2.5 18a9.5 9.5 0 0 1 19 0"></path><path class="ic" d="M6.5 18a5.5 5.5 0 0 1 11 0"></path><circle cx="12" cy="18" r="1.4" fill="currentColor"></circle></svg></div>
+<div class="wrap part-in"><span class="part-l" aria-hidden="true">A</span><div style="flex: 1 1 auto"><p class="kicker">Part A · Three questions, three answers</p><h2 id="pa">What drives the score, and what does not</h2><p class="sub">We edit speeches and watch the real model’s score move. Use the switch at the top for valence or arousal.</p></div><svg class="part-ic" viewBox="0 0 24 24" aria-hidden="true"><path class="ic" d="M2.5 18a9.5 9.5 0 0 1 19 0"></path><path class="ic" d="M6.5 18a5.5 5.5 0 0 1 11 0"></path><circle cx="12" cy="18" r="1.4" fill="currentColor"></circle></svg></div>
 </section>
 
 <!-- A1 -->
@@ -485,6 +487,43 @@ html{scroll-behavior:auto}
 </div>
 </section>
 <!-- A4 -->
+
+<section id="a5" class="sec rv {{ rv.a5 }}" data-reveal="a5">
+<div class="wrap">
+<div class="head"><div><p class="kicker">Question 3 · Can we compare countries and periods?</p><h2>Not without care: writing habits move the score</h2><p class="sub">The “!” and the transcription of floor reactions differ by chamber. Compare trends inside a chamber, not levels across chambers.</p></div></div>
+<sc-if value="{{ a5.ok }}" hint-placeholder-val="{{ true }}">
+<div class="grid2 a5g">
+<div class="card pad a5c">
+<h3 class="h3">The “!” effect</h3>
+<p class="small" style="margin-bottom: 8px">Change in the {{ tgtLabel }} score when “!” is written as “.” in speeches that contain one (score with “!” minus score with “.”), with 95% CI. The thin bar under each chamber is the share of its speeches that use “!”.</p>
+<sc-for list="{{ a5.bang }}" as="r" hint-placeholder-count="4">
+<div class="bgb"><div class="bgh"><span><span class="ldot" style="background: {{ r.color }}"></span>{{ r.label }}</span><span><b>{{ r.val }}</b> <span class="small">{{ r.ci }}</span></span></div>
+<sc-if value="{{ r.has }}"><div class="ae-t" style="height: 26px" role="img" aria-label="{{ r.aria }}"><div class="zero" style="left: 50%"></div><div class="bar {{ r.gcls }}" style="left: {{ r.bl }}%; width: {{ r.bw }}%; top: 6px; bottom: 6px; background: {{ r.color }}"></div><div class="ae-ci" style="left: {{ r.cl }}%; width: {{ r.cw }}%; top: 12px"></div><div class="ae-cap" style="left: {{ r.cl }}%; top: 7px"></div><div class="ae-cap" style="left: {{ r.cr }}%; top: 7px"></div></div></sc-if>
+<sc-if value="{{ r.none }}"><p class="small">Too few speeches to test.</p></sc-if>
+<div class="bgs"><div class="track" style="height: 7px"><div class="bar grow" style="left: 0; width: {{ r.sw }}; background: var(--ink2); opacity: .55"></div></div><span class="small">{{ r.share }} of speeches use “!”</span></div></div></sc-for>
+<p class="small" style="margin-top: 12px">{{ a5.bangRead }}</p>
+</div>
+<div class="card pad a5c">
+<div class="toolbar" style="margin-bottom: 4px"><div><h3 class="h3">Transcribed floor reactions</h3><p class="small">Share of speeches that contain a transcribed reaction such as applause or interruption, by year.</p></div>
+<div class="chips" role="group" aria-label="Chamber"><sc-for list="{{ a5.chips }}" as="c"><button type="button" class="{{ c.cls }}" aria-pressed="{{ c.on }}" onClick="{{ c.pick }}"><span class="cdot" style="background: {{ c.color }}"></span>{{ c.label }}</button></sc-for></div></div>
+<figure style="margin: 0" onMouseLeave="{{ hideTip }}">
+<div class="plot" style="height: 340px">
+<sc-for list="{{ a5.st.yt }}" as="t"><div class="gy" style="top: {{ t.p }}%"><span>{{ t.label }}</span></div></sc-for>
+<sc-for list="{{ a5.st.xt }}" as="t"><div class="gxl" style="left: {{ t.p }}%"></div><div class="gx" style="left: {{ t.p }}%">{{ t.label }}</div></sc-for>
+<sc-if value="{{ a5.st.shade }}"><div class="shade" style="left: {{ a5.st.sl }}%; width: {{ a5.st.sw }}%"><span>layout change</span></div></sc-if>
+<svg class="layer draw" viewBox="0 0 1000 1000" preserveAspectRatio="none" style="color: {{ a5.st.color }}"><title>{{ a5.st.title }}</title><path class="band" d="{{ a5.st.area }}" fill="{{ a5.st.color }}"></path><path class="ln" d="{{ a5.st.line }}" stroke="{{ a5.st.color }}"></path></svg>
+<sc-if value="{{ a5.st.hv.show }}"><div class="vline" style="left: {{ a5.st.hv.p }}%"></div><span class="pdot" style="left: {{ a5.st.hv.p }}%; top: {{ a5.st.hv.y }}%; background: {{ a5.st.color }}; color: {{ a5.st.color }}"></span></sc-if>
+<sc-for list="{{ a5.st.hits }}" as="h"><button type="button" class="hit" style="left: {{ h.l }}%; width: {{ h.w }}%" aria-label="{{ h.aria }}" onMouseEnter="{{ h.enter }}" onFocus="{{ h.enter }}" onBlur="{{ hideTip }}"></button></sc-for>
+</div>
+<figcaption class="ax" style="margin-left: 56px">year → · ↑ share of speeches with a transcribed reaction</figcaption>
+</figure>
+<p class="small" style="margin-top: 12px">{{ a5.st.read }}</p>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ a5.na }}" hint-placeholder-val="{{ false }}"><div class="na">Transcription results not available.</div></sc-if>
+</div>
+</section>
 
 <div class="divider" aria-hidden="true"><div class="mini"><sc-for list="{{ mini }}" as="d"><span style="left: {{ d.x }}%; top: {{ d.y }}%; background: {{ d.c }}; animation-delay: {{ d.d }}s"></span></sc-for></div></div>
 
@@ -831,7 +870,7 @@ class Component extends DCLogic {
       const secs = ['pulse', 'global', 'local', 'robustness', 'method'].map(id => document.getElementById(id)).filter(Boolean);
       this.navIo = new IntersectionObserver((entries) => { entries.forEach(en => { if (en.isIntersecting) this.setState({ active: en.target.id }); }); }, { rootMargin: '-45% 0px -50% 0px' });
       secs.forEach(el => this.navIo.observe(el));
-    } catch (e) { this.setState({ rv: { pulse: 'in', a1: 'in', a2: 'in', why: 'in', b1: 'in', c1: 'in', e1: 'in' } }); }
+    } catch (e) { this.setState({ rv: { pulse: 'in', a1: 'in', a2: 'in', why: 'in', a5: 'in', b1: 'in', c1: 'in', e1: 'in' } }); }
     window.addEventListener('scroll', this.onScroll, { passive: true });
     this.onScroll();
   }
@@ -1018,6 +1057,52 @@ class Component extends DCLogic {
     }
     return { ai: Object.assign(head, { ok: rows.length > 0, na: !rows.length, rows: rows, read: read, scale: 'centre: no change · edges ±' + M.toFixed(3) }) };
   }
+  vmA5(D, T, tgt) {
+    const tr = D.transcription;
+    if (!tr || (!tr.bang && !tr.stage_by_year)) return { a5: { ok: false, na: true } };
+    const srcs = this.sources(D); const out = { ok: true, na: false };
+    /* bang effect per chamber */
+    const bb = tr.bang || {}; const items = srcs.map(s => ({ s: s, o: pick(bb, s) })).filter(x => x.o);
+    let M = 1e-9; items.forEach(x => { const r = x.o[tgt]; if (r) M = Math.max(M, Math.abs(r.effect), Math.abs(r.ci[0]), Math.abs(r.ci[1])); }); M *= 1.15;
+    const pos = v => 50 + v / M * 50;
+    out.bang = items.map(x => {
+      const r = x.o[tgt]; const base = { label: nm(x.s)[0], color: this.col(T, x.s), share: pc(x.o.share_with_bang), sw: clamp(x.o.share_with_bang * 100, 0, 100).toFixed(2) + '%' };
+      if (!r) return Object.assign(base, { has: false, none: true, val: 'n/a', ci: '' });
+      const neg = r.effect < 0;
+      return Object.assign(base, { has: true, none: false, val: s3(r.effect), ci: '[' + s3(r.ci[0]) + ', ' + s3(r.ci[1]) + ']', gcls: 'grow' + (neg ? ' l' : ''), bl: (neg ? pos(r.effect) : 50).toFixed(2), bw: Math.max(0.3, Math.abs(r.effect) / M * 50).toFixed(2), cl: pos(r.ci[0]).toFixed(2), cr: pos(r.ci[1]).toFixed(2), cw: Math.max(0.2, pos(r.ci[1]) - pos(r.ci[0])).toFixed(2), aria: nm(x.s)[0] + ': effect ' + s3(r.effect) + ', ' + pc(x.o.share_with_bang) + ' of speeches use the mark' });
+    });
+    const fr = items.filter(x => nm(x.s)[2] === 'fr'), en = items.filter(x => nm(x.s)[2] === 'en');
+    const rg = (arr, f) => { if (!arr.length) return ''; const v = arr.map(f).filter(y => y != null); if (!v.length) return ''; const lo = Math.min.apply(null, v), hi = Math.max.apply(null, v); return lo === hi ? s3(lo) : s3(lo) + ' to ' + s3(hi); };
+    const rp = arr => { if (!arr.length) return ''; const v = arr.map(x => x.o.share_with_bang); const lo = Math.min.apply(null, v), hi = Math.max.apply(null, v); return pc(lo) + ' to ' + pc(hi); };
+    out.bangRead = '“!” is a French writing convention: ' + rp(fr) + ' of speeches in the French chambers contain one, against ' + rp(en) + ' in the UK and US. Per use it shifts the ' + tgt + ' score by ' + rg(fr, x => x.o[tgt] && x.o[tgt].effect) + ' in France and by ' + rg(en, x => x.o[tgt] && x.o[tgt].effect) + ' in the UK and US, so levels are not comparable across chambers.';
+    /* share of speeches with transcribed reactions, by year */
+    const sb = tr.stage_by_year || {}; const sk = srcs.filter(s => pick(sb, s) && pick(sb, s).length);
+    const cur = sk.indexOf(this.state.stSrc) >= 0 ? this.state.stSrc : (sk.indexOf('assemblee') >= 0 ? 'assemblee' : sk[0]);
+    out.chips = sk.map(s => ({ label: nm(s)[0], color: this.col(T, s), on: s === cur, cls: 'chip' + (s === cur ? ' on' : ''), pick: () => this.setState({ stSrc: s, sYear: null }) }));
+    const st = { yt: [], xt: [], hits: [], line: '', area: '', hv: { show: false }, color: '#888', shade: false, read: '', title: '' };
+    if (cur) {
+      const rows = pick(sb, cur).slice().sort((a, b) => a.year - b.year); const col = this.col(T, cur); st.color = col;
+      const y0 = rows[0].year, y1 = rows[rows.length - 1].year; let hi = Math.max.apply(null, rows.map(r => r.share_stage)); if (hi <= 0) hi = 0.01; hi *= 1.12;
+      const X = y => (y - y0) / ((y1 - y0) || 1) * 1000, Y = v => 1000 - v / hi * 1000;
+      st.line = P(rows.map(r => [X(r.year), Y(r.share_stage)])); st.area = P(rows.map(r => [X(r.year), Y(r.share_stage)]).concat([[X(y1), 1000], [X(y0), 1000]])) + ' Z';
+      const tk = ticks(0, hi, 4); const dg = tk.step >= 0.01 ? 0 : tk.step >= 0.001 ? 1 : 2;
+      st.yt = tk.list.map(v => ({ p: (Y(v) / 10).toFixed(2), label: (v * 100).toFixed(dg) + '%' }));
+      const stepY = (y1 - y0) > 20 ? 5 : 2; for (let y = Math.ceil(y0 / stepY) * stepY; y <= y1; y += stepY) st.xt.push({ p: (X(y) / 10).toFixed(2), label: String(y) });
+      st.title = nm(cur)[0] + ': share of speeches with transcribed reactions, ' + y0 + '–' + y1;
+      if (cur === 'assemblee' && y0 <= 2013 && y1 >= 2014) { st.shade = true; st.sl = (X(2013) / 10).toFixed(2); st.sw = ((X(2014) - X(2013)) / 10).toFixed(2); }
+      const w = 100 / (y1 - y0 + 1);
+      rows.forEach(r => { const yy = r.year; st.hits.push({ l: (X(yy) / 10 - w / 2).toFixed(2), w: w.toFixed(2), aria: yy + ': ' + pc(r.share_stage) + ' of speeches with reactions', enter: (e) => this.showTip(e, { title: nm(cur)[0] + ' · ' + yy, sub: 'transcribed floor reactions', rows: [{ c: col, label: 'Share of speeches', value: pc(r.share_stage) }, { c: col, label: 'Interruptions', value: pc(r.share_interrupt) }, { c: col, label: 'Protests', value: pc(r.share_protest) }, { c: col, label: 'Speeches', value: fI(r.n) }] }, { sYear: yy }) }); });
+      const hy = this.state.sYear; const hr = hy != null ? rows.find(r => r.year === hy) : null;
+      st.hv = hr ? { show: true, p: (X(hy) / 10).toFixed(2), y: (Y(hr.share_stage) / 10).toFixed(2) } : { show: false };
+      const peak = rows.reduce((a, b) => b.share_stage > a.share_stage ? b : a, rows[0]); const last = rows[rows.length - 1];
+      const wr = rows.filter(r => r[tgt + '_with'] != null && r[tgt + '_without'] != null);
+      let eff = '';
+      if (wr.length) { const ds = wr.map(r => r[tgt + '_with'] - r[tgt + '_without']); const mx = Math.max.apply(null, wr.map(r => r.share_stage * Math.abs(r[tgt + '_with'] - r[tgt + '_without']))); eff = ' Where a speech carries such reactions, deleting them changes its ' + tgt + ' score by ' + s3(Math.min.apply(null, ds)) + ' to ' + s3(Math.max.apply(null, ds)) + ' on average per year; weighted by their share, that moves the chamber’s yearly mean by at most ' + mx.toFixed(4) + '.'; }
+      st.read = cur === 'assemblee' ? 'In the Assemblée the share falls from ' + pc(peak.share_stage) + ' in ' + peak.year + ' to ' + pc(last.share_stage) + ' in ' + last.year + ', mostly between 2013 and 2014: a change of page layout, not of behaviour.' + eff : nm(cur)[0] + ' transcripts contain almost no reactions (at most ' + pc(peak.share_stage) + ' in any year).' + eff;
+    }
+    out.st = st;
+    return { a5: out };
+  }
   vmB(D, T, tgt) {
     const exs = D.examples || [];
     if (!exs.length) return { b: { ok: false, na: true, sel: {} } };
@@ -1073,7 +1158,7 @@ class Component extends DCLogic {
     return Object.assign({
       themeCls: 'pp th-' + th, nav: nav, tgtLabel: tgt, noData: !!this.noData, rv: this.state.rv || {}, tip: this.tipStyle(), mini: this.mini(T), disclaimer: disc,
       setV: this.setV, setA: this.setA, setFr: this.setFr, setEn: this.setEn, hideTip: this.hideTip, hemiMove: this.hemiMove, spot: this.spot, progRef: this.progRef
-    }, this.vmScale(T, tgt), this.vmHero(D, T, tgt), this.vmPulse(D, T, tgt), this.vmA1(D, T, tgt), this.vmA2(D, T, tgt), this.vmAi(D, T, tgt), this.vmB(D, T, tgt), this.vmC(D, T, tgt));
+    }, this.vmScale(T, tgt), this.vmHero(D, T, tgt), this.vmPulse(D, T, tgt), this.vmA1(D, T, tgt), this.vmA2(D, T, tgt), this.vmAi(D, T, tgt), this.vmA5(D, T, tgt), this.vmB(D, T, tgt), this.vmC(D, T, tgt));
   }
 }
 
