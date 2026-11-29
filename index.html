@@ -391,6 +391,13 @@ html{scroll-behavior:auto}
 .tx-more svg{animation:txbob 1.6s ease-in-out infinite}
 @keyframes txbob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
 @media (prefers-reduced-motion:reduce){.tx-more svg{animation:none}}
+/* pas de surbrillance jaune au survol */
+.card::before{display:none}
+.card:hover{transform:none;box-shadow:0 1px 1px var(--sh),0 14px 24px -12px var(--sh2)}
+.cell:hover,.tk:hover{box-shadow:none}
+.tx-view .tk:hover{box-shadow:none}
+.chip:hover,.qs a:hover{border-color:var(--line)}
+.help:hover,.tx-more:hover{border-color:var(--line);box-shadow:none}
 </style>
 </head>
 <body>
